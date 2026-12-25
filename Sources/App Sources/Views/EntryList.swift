@@ -306,11 +306,20 @@ private final class GroupRowView: NSTableRowView {
 			separator.trailingAnchor.constraint(equalTo: trailingAnchor),
 			separator.bottomAnchor.constraint(equalTo: bottomAnchor),
 		])
-		scrollObserver = scrollView.map { scroll in
-			NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: scroll.contentView, queue: .main) { [weak self] _ in
-				MainActor.assumeIsolated { self?.updateSeparator() }
-			}
+
+		if let scroll = scrollView {
+			NotificationCenter.default.addObserver(
+				self,
+				selector: #selector(scrollViewBoundsDidChange(_:)),
+				name: NSView.boundsDidChangeNotification,
+				object: scroll.contentView
+			)
 		}
+
+		updateSeparator()
+	}
+
+	@objc private func scrollViewBoundsDidChange(_ notification: Notification) {
 		updateSeparator()
 	}
 
